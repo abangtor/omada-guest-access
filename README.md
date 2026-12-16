@@ -1,6 +1,9 @@
 # Omada Guest Access
 
-[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz/)
+<!-- ha-marketplace:exclude-start -->
+[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-orange.svg)](https://www.home-assistant.io/integrations/marketplace/)
+<!-- ha-marketplace:exclude-end -->
+
 
 A Home Assistant custom integration and separate captive portal for approval-based Omada guest Wi-Fi. Guests enter a name; an HA administrator or selected HA user reviews the request and approves a time-limited controller authorization or denies it.
 
@@ -30,11 +33,17 @@ A Home Assistant custom integration and separate captive portal for approval-bas
 - Omada redirect query parameters are **unsigned and forgeable**. Opaque tokens protect subsequent status access, but do not authenticate the original MAC/AP context. Guest names are self-reported. Restrict ingress to the guest network and manually review requests; do not automatically approve names or MACs as authenticated identities.
 - Voucher creation, bandwidth profiles, revoke-all, and portal translations are not implemented. History shows retained request records, not an immutable event-by-event audit trail.
 
-## Install with HACS
+<!-- ha-marketplace:exclude-start -->
+## Install from Marketplace
 
-1. HACS → Integrations → Custom repositories: add `https://github.com/abangtor/omada-guest-access` as an **Integration**.
-2. Install, restart Home Assistant, then add **Omada Guest Access** in Settings → Devices & services.
+On **Home Assistant 2026.11+**, use **Settings → Marketplace**; it is built in.
+On **2026.10 or older**, use HACS instead (subject to this integration's minimum HA version). Do not install HACS on HA 2026.11+.
+
+1. Settings → Marketplace → menu → Custom repositories: add `https://github.com/abangtor/omada-guest-access` as an **Integration**.
+2. Install, restart if requested (required for updates), then add **Omada Guest Access** in Settings → Devices & services.
 3. Use a dedicated **Hotspot Operator**, not a controller administrator account.
+
+<!-- ha-marketplace:exclude-end -->
 
 Home Assistant 2025.1+ is the declared minimum. The regression suite currently runs against HA 2026.2.3 on Python 3.13; older supported versions still need their own compatibility runs.
 
@@ -57,7 +66,7 @@ If **Allowed guest networks** is empty, the portal accepts requests from any rea
 
 ### Home Assistant Container
 
-With host networking, expose the dedicated portal port only through your firewall/reverse proxy. With bridge networking, explicitly publish the additional port; installing through HACS does not change container networking:
+With host networking, expose the dedicated portal port only through your firewall/reverse proxy. With bridge networking, explicitly publish the additional port; installing through Marketplace (HACS on older HA) does not change container networking:
 
 ```yaml
 ports:
@@ -290,7 +299,7 @@ Guest responses exclude other guests, internal controller context and credential
 
 - Fixes authorization failing with HTTP 302 when Omada redirects an expired operator session to its login page. Recognized same-controller login redirects trigger one fresh login and one retry, for authorization and Hotspot Manager actions.
 - Redirects are never followed; unrelated or external redirects remain errors. Repeated login redirects fail without looping or marking a guest approved.
-- Update/redownload in HACS and restart Home Assistant, then retry approval. Existing credentials and guest records are preserved.
+- Update/redownload in Marketplace (HACS on older HA) and restart Home Assistant, then retry approval. Existing credentials and guest records are preserved.
 
 ## Upgrade notes for 1.3.2
 
@@ -298,14 +307,14 @@ Guest responses exclude other guests, internal controller context and credential
 
 ## Upgrade notes for 1.3.1
 
-- Update/redownload through HACS and restart HA, then refresh the dashboard. Storage-managed card resources update automatically; do not add another resource. YAML-managed resources still need the URL above.
+- Update/redownload through Marketplace (HACS on older HA) and restart HA, then refresh the dashboard. Storage-managed card resources update automatically; do not add another resource. YAML-managed resources still need the URL above.
 - Guest names and multiline notes are remembered after the next successful submission, subject to the browser-storage limits described above.
 - Automatic approval redirects are replaced by an explicit continue link; valid-session reloads no longer exhaust the session-creation limit. Restarting clears the previous in-memory attempt counters; reconnect to guest Wi-Fi for a fresh portal session.
 - The separate **header/footer settings are removed** and previously stored values are ignored. Custom CSS and full Jinja layouts remain. Legacy `header_html` / `footer_html` template variables render empty for compatibility; remove those placeholders from existing templates. Put any desired page layout directly in the Jinja template instead.
 
 ## Upgrade notes for 1.3.0
 
-- Update/redownload through HACS and restart Home Assistant.
+- Update/redownload through Marketplace (HACS on older HA) and restart Home Assistant.
 - **Change the existing resource URL** to `/omada_guest_access/omada-guest-access-card.js?v=1.3.0` (do not add a duplicate), then reload the dashboard/browser. The new editor and history fix require the new JavaScript; a cached 1.2.0 resource will keep the old behavior.
 - Edit the card to use the visual editor. Existing YAML works unchanged; visibility options default to the previous layout. Clear any `duration_hours` override to follow integration defaults. Configure durations and portal customization under integration options.
 - Adds controller-backed cancellation via Hotspot Manager, configurable approval presets (1h–1 week), header/footer HTML, custom CSS, and sandboxed Jinja page templates.
@@ -313,7 +322,7 @@ Guest responses exclude other guests, internal controller context and credential
 
 ## Upgrade notes for 1.2.3
 
-- Update/redownload through HACS and restart HA. The guest portal update needs no proxy header changes.
+- Update/redownload through Marketplace (HACS on older HA) and restart HA. The guest portal update needs no proxy header changes.
 - Reloading the guest page now restores the existing request and polls its status instead of showing a fresh form. Recovery uses an HttpOnly, SameSite=Lax cookie, marked Secure when the configured public portal URL uses HTTPS. Keep that public URL set correctly behind a reverse proxy.
 - Recovery is restricted to the same browser, guest IP and Omada redirect context. It lasts for the original portal session (at least 20 minutes, or the pending timeout plus 5 minutes). Cookies must be enabled. HA restart/integration reload clears browser sessions, but not stored requests; reconnect to guest Wi-Fi for a new session. Recovery never identifies a guest by MAC address alone.
 - The optional note is now multiline (still limited to 500 characters); line breaks are retained in the request and dashboard card.
@@ -323,17 +332,17 @@ Guest responses exclude other guests, internal controller context and credential
 
 - Setup now distinguishes controller TLS failures from network/API failures and rejected credentials. Errors include sanitized timeout, HTTP-status, API-code or unexpected-response details, never credentials or raw controller response text.
 - For a trusted local controller with a self-signed certificate, uncheck **Verify controller TLS certificate** in the integration form. This keeps HTTPS encryption but disables certificate verification for this integration only. Prefer a trusted certificate and matching hostname when available.
-- The workaround also works in earlier versions; no update is required to change this setting. Update/redownload from HACS and restart HA to receive the clearer errors.
+- The workaround also works in earlier versions; no update is required to change this setting. Update/redownload from Marketplace (HACS on older HA) and restart HA to receive the clearer errors.
 
 ## Upgrade notes for 1.2.1
 
 - Fixes the setup/reconfigure/reauthentication form returning “Config flow could not be loaded: 500 Internal Server Error”.
-- Update or redownload the integration through HACS, then restart Home Assistant before retrying Add Integration.
+- Update or redownload the integration through Marketplace (HACS on older HA), then restart Home Assistant before retrying Add Integration.
 - Existing configuration and history are preserved. No dashboard card update is needed for this patch.
 
 ## Upgrade notes for 1.2.0
 
-- Update through HACS and restart HA. Update the card resource URL to `?v=1.2.0` and refresh the dashboard.
+- Update through Marketplace (HACS on older HA) and restart HA. Update the card resource URL to `?v=1.2.0` and refresh the dashboard.
 - Existing configuration and request history remain compatible; no new credentials are required.
 - Branding retains the previous defaults. Terms acceptance is off until configured explicitly.
 - Legacy records show “Terms acceptance was not recorded”; no consent is fabricated for them.
@@ -376,7 +385,7 @@ GitHub Actions runs HACS validation, hassfest, Ruff, the Python test suite, and 
 Authorization now sends a relative duration in microseconds as a decimal string,
 not an absolute Unix timestamp. For example, 24 hours sends `"86400000000"`.
 Local expiry remains approval time plus the requested duration. The prior epoch
-encoding could produce excessively long grants. Update in HACS and restart HA;
+encoding could produce excessively long grants. Update in Marketplace (HACS on older HA) and restart HA;
 existing controller grants are not retroactively corrected. End incorrect grants
 in Hotspot Manager and submit a fresh request. Verify with a one-hour approval
 that Omada records expiry one hour after authorization before using longer grants.
@@ -459,3 +468,8 @@ catalog (`/locale/lan-1770199100768/en_US/err.js`). Other firmware may differ.
 Unknown codes remain visible as **Unknown controller error. (error code …)**.
 No controller-supplied message or other response content is included in the error.
 Retry, approval, and name-synchronization behavior is unchanged.
+
+## Marketplace and legacy HACS
+
+See [Marketplace compatibility](docs/MARKETPLACE.md) for store migration,
+update behavior, and publishing references.

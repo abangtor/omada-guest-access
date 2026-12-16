@@ -1,10 +1,16 @@
 {
   "domain": "omada_guest_access",
   "name": "Omada Guest Access",
+  "categories": [
+    "computers_network.routers_network"
+  ],
   "codeowners": [
     "@abangtor"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "dependencies": [
     "http",
     "lovelace",
