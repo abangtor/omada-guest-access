@@ -232,7 +232,7 @@ class OmadaGuestAccessCard extends HTMLElement {
     const requests = pending.attributes.requests || [];
     const configuredDefault = pending.attributes.default_duration;
     const defaultHours = this._config.duration_hours ??
-      (Number.isInteger(configuredDefault) && configuredDefault >= 1 && configuredDefault <= 720 ? configuredDefault : 8);
+      (Number.isInteger(configuredDefault) && configuredDefault >= 0 && configuredDefault <= 720 ? configuredDefault : 8);
     const presets = [...new Set([...(pending.attributes.duration_options || [1, 2, 4, 8, 12, 24, 48, 72, 168]), 0])]
       .filter(value => Number.isInteger(value) && value >= 0 && value <= 168);
     const currentIds = new Set(requests.map(item => item.request_id));

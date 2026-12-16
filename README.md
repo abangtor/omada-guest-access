@@ -141,7 +141,7 @@ The Jinja environment is sandboxed and autoescaped. It receives **no HA state/fu
 
 In integration options, set:
 
-- **Default access duration:** `8` hours by default. Used by service calls with no duration and by cards without a duration override.
+- **Default access duration:** `8` hours by default. Set to `0` for **Forever** (no integration expiry). Used by service calls with no duration and by cards without a duration override.
 - **Approval dropdown presets:** `1,2,4,8,12,24,48,72,168,0` by default. Use `0` for **Forever** (a finite 3650-day duration; controller acceptance still needs live verification); otherwise use comma-separated whole hours from **1 to 168 (one week)**. These are UI suggestions, not a permission policy; explicit administrator service calls accept `0` or 1–720 hours.
 - **Enable guest deauthentication:** on by default. Adds **Cancel access** for active grants. It uses the same operator credentials to discover the active External Portal grant, calls Hotspot Manager's disconnect command, and confirms that no matching grant remains active before marking the request revoked. A failure leaves the local grant unchanged and shows an error.
 

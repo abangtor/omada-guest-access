@@ -357,3 +357,25 @@ def test_validate_name_affix_types_and_lengths(key, value):
 
     with pytest.raises(ValueError):
         validate_portal_settings({key: value})
+
+
+async def test_options_accept_and_restore_forever_default(hass, entry):
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    values = result["data_schema"]({"default_duration": 0})
+    result = await hass.config_entries.options.async_configure(result["flow_id"], user_input=values)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["default_duration"] == 0
+    reopened = await hass.config_entries.options.async_init(entry.entry_id)
+    assert reopened["data_schema"]({})["default_duration"] == 0
+
+
+async def test_setup_accepts_forever_default(hass, config, flow_client):
+    from custom_components.omada_guest_access.config_flow import _data_schema
+
+    config = _data_schema(config)({**config, "default_duration": 0})
+    with patch("custom_components.omada_guest_access.async_setup_entry", return_value=True):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}, data=config
+        )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["default_duration"] == 0

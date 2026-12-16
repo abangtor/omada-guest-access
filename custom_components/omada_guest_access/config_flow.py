@@ -372,7 +372,7 @@ def _data_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
             vol.Required(CONF_VERIFY_SSL, default=defaults.get(CONF_VERIFY_SSL, DEFAULT_VERIFY_SSL)): cv.boolean,
             vol.Required(
                 CONF_DEFAULT_DURATION, default=defaults.get(CONF_DEFAULT_DURATION, DEFAULT_DURATION_HOURS)
-            ): vol.All(vol.Coerce(int), vol.Range(min=1, max=720)),
+            ): vol.All(vol.Coerce(int), vol.Range(min=0, max=720)),
             vol.Required(
                 CONF_PENDING_TIMEOUT, default=defaults.get(CONF_PENDING_TIMEOUT, DEFAULT_PENDING_TIMEOUT_MINUTES)
             ): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440)),

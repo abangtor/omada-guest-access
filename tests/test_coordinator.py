@@ -298,3 +298,13 @@ async def test_sync_skips_empty_sanitized_name(coordinator, context):
     coordinator.config["name_sync_prefix"] = "Guest - "
     await coordinator.async_create_request("<b></b>", context)
     coordinator.name_client.async_set_client_name.assert_not_awaited()
+
+
+async def test_forever_default_used_when_duration_omitted(coordinator, context):
+    coordinator.config["default_duration"] = 0
+    item = await coordinator.async_create_request("Alex", context)
+    coordinator.client.async_authorize.side_effect = None
+    coordinator.client.async_authorize.return_value = None
+    approved = await coordinator.async_approve_request(item["request_id"])
+    assert approved["access_expires_at"] is None
+    coordinator.client.async_authorize.assert_awaited_once_with(context, 0)

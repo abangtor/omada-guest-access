@@ -181,6 +181,19 @@ async def check_card(page):
     await duration.select_option("0")
     await page.get_by_role("button", name="Approve", exact=True).click()
     assert await page.evaluate("calls.at(-1)[2].duration_hours") == 0
+    await page.wait_for_function("""() =>
+      !card.shadowRoot.querySelector('button')?.disabled && card._busy.size === 0""")
+    # Fresh requests inherit the integration's Forever default.
+    await page.evaluate("""() => {
+      card._selectedDurations.clear();
+      const pending = mockHass.states['sensor.pending'];
+      mockHass.states['sensor.pending'] = {...pending,
+        attributes: {...pending.attributes, default_duration: 0}};
+      card.hass=mockHass;
+    }""")
+    assert await duration.input_value() == "0"
+    await page.get_by_role("button", name="Approve", exact=True).click()
+    assert await page.evaluate("calls.at(-1)[2].duration_hours") == 0
     await page.get_by_role("button", name="Cancel access", exact=True).click()
     assert await page.evaluate("calls.at(-1)") == ["omada_guest_access", "revoke_access", {"request_id": "two"}]
     await page.evaluate("mockHass.user.is_admin=false;card.hass=mockHass")
