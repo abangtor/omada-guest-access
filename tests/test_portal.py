@@ -503,3 +503,41 @@ async def test_rate_limit_keeps_retry_after_without_backend_text(hass, coordinat
     assert response.status == 429
     assert int(response.headers["Retry-After"]) > 0
     assert await response.text() == "Please wait."
+
+
+async def test_custom_root_html_does_not_create_session(hass, coordinator, aiohttp_client, socket_enabled):
+    html = '<!doctype html><h1>Welcome</h1><!-- {{ config }} -->' + ' ' * 49000
+    coordinator.config['root_page_html'] = html
+    portal = GuestPortal(hass, coordinator, 0)
+    client = await aiohttp_client(portal.create_app())
+    response = await client.get('/')
+    assert response.status == 200
+    assert response.content_type == 'text/html'
+    assert await response.text() == html
+    assert response.headers['Cache-Control'] == 'no-store'
+    assert not response.cookies
+    assert not portal._sessions
+    # Omada redirects still get the real portal, and cookies recover it.
+    response = await client.get('/', params=QUERY)
+    assert response.status == 200
+    cookie = response.cookies['omada_guest_portal'].value
+    response = await client.get('/', headers={'Cookie': f'omada_guest_portal={cookie}'})
+    assert response.status == 200
+    assert await response.text() != html
+
+
+@pytest.mark.parametrize('html', ['', '   '])
+async def test_blank_root_html_keeps_context_validation(
+    hass, coordinator, aiohttp_client, socket_enabled, html
+):
+    coordinator.config['root_page_html'] = html
+    client = await aiohttp_client(GuestPortal(hass, coordinator, 0).create_app())
+    response = await client.get('/')
+    assert response.status == 400
+
+
+async def test_root_html_does_not_hide_invalid_redirect(hass, coordinator, aiohttp_client, socket_enabled):
+    coordinator.config['root_page_html'] = '<h1>Welcome</h1>'
+    client = await aiohttp_client(GuestPortal(hass, coordinator, 0).create_app())
+    response = await client.get('/', params={'clientMac': 'invalid'})
+    assert response.status == 400

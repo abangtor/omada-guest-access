@@ -473,3 +473,14 @@ Retry, approval, and name-synchronization behavior is unchanged.
 
 See [Marketplace compatibility](docs/MARKETPLACE.md) for store migration,
 update behavior, and publishing references.
+
+### Standalone root landing page
+
+In integration options, **Root landing page HTML** accepts a complete HTML page
+of up to **50,000 characters**. It is served when someone opens the portal server's
+`/` URL without query parameters and without a valid portal session. Leave it blank
+to retain the existing missing-context error. Omada redirects and valid session
+refreshes continue to use the guest portal; invalid redirect parameters are still
+rejected. The page does not create a guest session or authorize network access.
+HTML is served literally (not evaluated as Jinja), with no integration data injected.
+Only include trusted HTML/scripts: this page is public and uses the portal's origin.

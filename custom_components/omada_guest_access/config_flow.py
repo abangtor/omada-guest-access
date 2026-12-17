@@ -42,6 +42,7 @@ from .const import (
     CONF_PORTAL_URL,
     CONF_REQUIRE_TERMS,
     CONF_RETENTION_DAYS,
+    CONF_ROOT_PAGE_HTML,
     CONF_SHOW_FORGET_BUTTON,
     CONF_SHOW_REMEMBER_CHECKBOX,
     CONF_SITE,
@@ -187,6 +188,7 @@ class OmadaGuestAccessOptionsFlow(config_entries.OptionsFlow):
             CONF_NAME_SYNC_SUFFIX,
             CONF_PORTAL_CSS,
             CONF_PORTAL_TEMPLATE,
+            CONF_ROOT_PAGE_HTML,
             CONF_SHOW_REMEMBER_CHECKBOX,
             CONF_SHOW_FORGET_BUTTON,
             CONF_PORTAL_URL,
@@ -242,6 +244,7 @@ def validate_portal_settings(values: dict[str, Any]) -> None:
         (CONF_TERMS_TEXT, "", 4000),
         (CONF_PORTAL_CSS, "", 20000),
         (CONF_PORTAL_TEMPLATE, "", 50000),
+        (CONF_ROOT_PAGE_HTML, "", 50000),
     ):
         value = values.get(key, default)
         if not isinstance(value, str) or len(value) > maximum:
@@ -333,7 +336,7 @@ def _data_schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
             vol.Optional(CONF_ENABLE_REVOKE, default=defaults.get(CONF_ENABLE_REVOKE, True)): cv.boolean,
             **{
                 vol.Optional(key, default=defaults.get(key, "")): TextSelector(TextSelectorConfig(multiline=True))
-                for key in (CONF_PORTAL_CSS, CONF_PORTAL_TEMPLATE)
+                for key in (CONF_PORTAL_CSS, CONF_PORTAL_TEMPLATE, CONF_ROOT_PAGE_HTML)
             },
             vol.Optional(CONF_PORTAL_TITLE, default=defaults.get(CONF_PORTAL_TITLE, DEFAULT_PORTAL_TITLE)): vol.All(
                 cv.string, vol.Length(min=1, max=80)

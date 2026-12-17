@@ -379,3 +379,15 @@ async def test_setup_accepts_forever_default(hass, config, flow_client):
         )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"]["default_duration"] == 0
+
+
+@pytest.mark.parametrize('length', [0, 50000, 50001])
+def test_root_html_length(config, length):
+    from custom_components.omada_guest_access.config_flow import validate_portal_settings
+
+    config['root_page_html'] = 'x' * length
+    if length > 50000:
+        with pytest.raises(ValueError):
+            validate_portal_settings(config)
+    else:
+        validate_portal_settings(config)

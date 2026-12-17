@@ -22,6 +22,7 @@ from .const import (
     CONF_ALLOWED_NETWORKS,
     CONF_PENDING_TIMEOUT,
     CONF_PORTAL_URL,
+    CONF_ROOT_PAGE_HTML,
     CONF_SITE,
     CONF_TRUSTED_PROXIES,
     DEFAULT_PENDING_TIMEOUT_MINUTES,
@@ -124,6 +125,10 @@ class GuestPortal:
         session = self._sessions.get(session_id)
         if session is not None and session["ip"] != ip:
             session = None
+        # Serve admin HTML literally, without backend data or a guest session.
+        root_html = self.coordinator.config.get(CONF_ROOT_PAGE_HTML, "")
+        if not request.query and session is None and root_html.strip():
+            return web.Response(text=root_html, content_type="text/html")
         # A cookie can recover a clean URL, but must never bypass validation of
         # a supplied redirect or carry a request to a different device/context.
         context = (
